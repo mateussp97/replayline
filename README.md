@@ -4,6 +4,8 @@ See what your coding agent did, spent and broke. Replayline opens a Claude Code 
 
 **Your session never leaves the browser.** There is no backend, no account and no tracking. A content security policy also stops the page from connecting to any other site.
 
+![The overview of a session with ten subagents: cost, errors and activity next to the timeline](docs/screenshots/overview.png)
+
 ## What it shows
 
 - A timeline of every message and tool call, with duration and status. Subagents open in their own lanes.
