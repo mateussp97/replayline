@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CircleAlert, FileQuestion, Keyboard, Search } from "lucide-react";
+import { Keyboard, Search } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import { Kbd } from "@/components/arc/kbd/kbd";
@@ -12,6 +12,7 @@ import { ToastStack, ToastStackProvider, useToastStack } from "@/components/arc/
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
 import { StepDetailPane } from "@/components/detail/step-detail";
 import { Brand } from "@/components/shared/brand";
+import { Buddy } from "@/components/shared/buddy";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useFileDrop } from "@/components/shared/use-file-drop";
 import { useOpenFiles } from "@/components/shared/use-open-files";
@@ -221,13 +222,13 @@ export function SessionScreen() {
 
   let content: React.ReactNode;
   if (status === "failed") {
-    content = alone(<EmptyState icon={<CircleAlert size={24} strokeWidth={1.5} />} title="This session could not be opened" description={problem ?? "The file could not be read."} action={isSampleId(sample) ? <Button onClick={() => setAttempt(attempt + 1)}>Try again</Button> : <Button onClick={leave}>Choose another file</Button>} />);
+    content = alone(<EmptyState className={styles.withBuddy} icon={<Buddy mood="sad" className={styles.buddy} />} title="This session could not be opened" description={problem ?? "The file could not be read."} action={isSampleId(sample) ? <Button onClick={() => setAttempt(attempt + 1)}>Try again</Button> : <Button onClick={leave}>Choose another file</Button>} />);
   } else if (status === "choosing") {
     content = alone(<SessionPicker choices={choices} />);
   } else if (status === "opening" || (status === "empty" && isSampleId(sample))) {
     content = alone(<p className={styles.opening} role="status">Opening the sample</p>);
   } else if (status === "empty") {
-    content = alone(<EmptyState icon={<FileQuestion size={24} strokeWidth={1.5} />} title="No session is open" description="Nothing is saved when you reload or close the page. Drop your session file here to open it again." action={<Button onClick={leave}>Choose a session</Button>} />);
+    content = alone(<EmptyState className={styles.withBuddy} icon={<Buddy mood="asleep" className={styles.buddy} />} title="No session is open" description="Nothing is saved when you reload or close the page. Drop your session file here to open it again." action={<Button onClick={leave}>Choose a session</Button>} />);
   } else {
     content = <Workspace onLeave={leave} />;
   }

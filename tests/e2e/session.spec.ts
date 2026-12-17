@@ -54,6 +54,7 @@ test("opens a file dropped on the home page", async ({ page }) => {
     await area.dispatchEvent("dragenter", { dataTransfer: data });
     await area.dispatchEvent("dragover", { dataTransfer: data });
     await expect(page.getByText("Drop to open")).toBeVisible({ timeout: 500 });
+    await expect(page.locator("[data-mood]")).toHaveAttribute("data-mood", "hungry");
   }).toPass();
   await area.dispatchEvent("drop", { dataTransfer: data });
   await expect(timeline(page)).toBeVisible();
@@ -74,6 +75,7 @@ test("explains a file that is not a session, and an empty one", async ({ page })
   const input = page.getByLabel("Session file");
   await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(page.getByRole("alert").filter({ hasText: "not a session" })).toBeVisible();
+  await expect(page.locator("[data-mood]")).toHaveAttribute("data-mood", "sad");
   await input.setInputFiles({ name: "empty.jsonl", mimeType: "application/jsonl", buffer: Buffer.alloc(0) });
   await expect(page.getByRole("alert").filter({ hasText: "is empty" })).toBeVisible();
 });
