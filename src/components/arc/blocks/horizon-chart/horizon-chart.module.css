@@ -47,9 +47,10 @@
 .row[data-danger] .area { fill: var(--danger); }
 .row[data-danger] .value { color: var(--danger); }
 
-/* Crosshair: a full-width track slides by a share of its own width, so the line moves on transform alone. */
+/* Crosshair: a full-width track slides by a share of its own width, so the line moves on transform alone.
+   The layer clips the track, or the part past the right edge would make the page around the chart scroll sideways. */
 .overlay { position: absolute; top: 0; bottom: 0; left: calc(var(--name-width) + var(--column-gap)); right: calc(var(--value-width) + var(--column-gap)); }
-.crossLayer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.crossLayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .crossLayer[data-on] { opacity: 1; }
 .crossTrack { position: absolute; inset: 0; display: block; will-change: transform; }
 .crossLine { position: absolute; top: 0; bottom: 0; left: -.5px; width: 1px; background: var(--foreground); opacity: .55; }

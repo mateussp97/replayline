@@ -116,6 +116,25 @@ test("finds text inside a subagent from the command palette", async ({ page }) =
   await expect(panel(page)).toContainText("which used to be optional");
 });
 
+test("moves through the activity chart without pushing the panel sideways", async ({ page }) => {
+  await openSample(page, "Parallel subagents");
+  const chart = page.getByRole("group", { name: /^Activity, \d+ rows/ });
+  await chart.scrollIntoViewIfNeeded();
+  const box = await chart.boundingBox();
+  if (!box) throw new Error("the chart is not on screen");
+  const sideways = () => page.getByRole("region", { name: "Validate every form with one schema" }).evaluate(node => node.scrollWidth - node.clientWidth);
+
+  expect(await sideways()).toBe(0);
+  for (const share of [0.3, 0.6, 0.85]) {
+    await page.mouse.move(box.x + box.width * share, box.y + 40);
+    await expect(page.getByText("Whole session")).toHaveCount(0);
+    expect(await sideways()).toBe(0);
+  }
+  await page.mouse.move(box.x + box.width / 2, box.y - 60);
+  await expect(page.getByText("Whole session")).toBeVisible();
+  expect(await sideways()).toBe(0);
+});
+
 test("filters by tool and jumps to a step number", async ({ page }) => {
   await openSample(page, "Failed deploy");
   await page.keyboard.press("ControlOrMeta+k");
