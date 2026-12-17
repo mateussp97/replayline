@@ -1,0 +1,69 @@
+/*
+ * Arc Pro. Copyright (c) Elia Kuratli, https://uiarc.dev. Licensed source, not covered by this project's MIT license.
+ * Adapted for Replayline: rows read as a share of their own peak instead of a distance from a baseline, the columns are
+ * intervals of a session instead of days, and choosing an interval reports it.
+ */
+/* One surface that reads as one chart: rows share hairline dividers and one plot column, so the crosshair spans them all. */
+.root {
+  --name-width: 132px;
+  --value-width: 72px;
+  --column-gap: 12px;
+  --row-height: 26px;
+  --plot-height: 20px;
+  position: relative; min-width: 0; container-type: inline-size; color: var(--foreground);
+  font-family: var(--font-body); font-size: var(--text-xs); letter-spacing: var(--tracking-body); line-height: var(--leading-body);
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* Header */
+.header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 8px; }
+.title { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.date { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Chart: rows, then the crosshair overlay on the plot column, then the shared axis. */
+.chart { position: relative; min-width: 0; padding: 0; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+.body { position: relative; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.row {
+  display: grid; grid-template-columns: var(--name-width) minmax(0, 1fr) var(--value-width); column-gap: var(--column-gap); align-items: center;
+  height: var(--row-height);
+}
+.name { min-width: 0; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.value { color: var(--foreground); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* A faint track shows the row's full extent, so a quiet row still reads as a row with no change. */
+.plot { position: relative; display: block; height: var(--plot-height); overflow: hidden; border-radius: 4px; background: var(--surface-muted); }
+.svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* The horizon: each layer is the same unit area, pushed down one band and stretched by the band count, then clipped to the row.
+   Stacked layers share one opacity, so every band that a value passes adds a step of intensity. */
+.svg { transform-origin: 50% 100%; }
+.area {
+  fill: var(--series-1); fill-opacity: var(--alpha);
+  transform-box: view-box; transform-origin: 0 0;
+  transform: translateY(calc(var(--layer) * 1px)) scaleY(var(--bands));
+}
+.row[data-danger] .area { fill: var(--danger); }
+.row[data-danger] .value { color: var(--danger); }
+
+/* Crosshair: a full-width track slides by a share of its own width, so the line moves on transform alone.
+   The layer clips the track, or the part past the right edge would make the page around the chart scroll sideways. */
+.overlay { position: absolute; top: 0; bottom: 0; left: calc(var(--name-width) + var(--column-gap)); right: calc(var(--value-width) + var(--column-gap)); }
+.crossLayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.crossLayer[data-on] { opacity: 1; }
+.crossTrack { position: absolute; inset: 0; display: block; will-change: transform; }
+.crossLine { position: absolute; top: 0; bottom: 0; left: -.5px; width: 1px; background: var(--foreground); opacity: .55; }
+.hit { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+
+.axis { display: grid; grid-template-columns: var(--name-width) minmax(0, 1fr) var(--value-width); column-gap: var(--column-gap); padding: 6px 0 0; }
+.axisTrack { position: relative; grid-column: 2; height: 16px; }
+.tick { position: absolute; top: 0; padding-left: 4px; border-left: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-xs); line-height: 16px; white-space: nowrap; }
+
+@container (max-width: 560px) {
+  .chart { --name-width: 92px; --value-width: 56px; --column-gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crossLayer { transition: none; }
+}

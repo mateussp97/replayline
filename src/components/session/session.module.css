@@ -1,0 +1,49 @@
+.workspace { display: grid; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.alone { display: grid; min-height: 100dvh; grid-template-rows: auto 1fr; }
+.center { display: grid; width: 100%; max-width: 720px; margin-inline: auto; padding: 32px 16px 64px; place-items: center; }
+.opening { margin: 0; color: var(--text-secondary); }
+
+.header { display: flex; min-width: 0; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.sessionName { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.tools { display: flex; flex: none; align-items: center; gap: 10px; margin-left: auto; }
+.searchButton { gap: 8px; }
+.wide { display: inline-flex; align-items: center; }
+.mask { font-size: var(--text-sm); }
+.iconButton { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .iconButton:hover { background: var(--surface-muted); color: var(--foreground); } }
+
+.main { min-width: 0; min-height: 0; }
+.panels { height: 100%; }
+.stacked { position: relative; height: 100%; overflow: auto; }
+.stackedOverview > * { height: auto; overflow: visible; }
+.stackedTimeline { height: calc(100dvh - 64px); border-top: 1px solid var(--border); }
+.sheet { position: fixed; z-index: 10; inset: 0; background: var(--background); }
+
+.paletteDialog { width: min(calc(100vw - 32px), 620px); border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.paletteDialog > div:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.paletteDialog > div:last-child { padding: 0; }
+
+.picker { display: grid; width: 100%; align-self: start; justify-items: start; gap: 12px; }
+.pickerTitle { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.pickerLead { margin: 0 0 8px; color: var(--text-secondary); font-size: var(--text-sm); }
+.choices { width: 100%; margin: 0; padding: 0; border-block: 1px solid var(--border); list-style: none; }
+.choices li + li { border-top: 1px solid var(--border-subtle); }
+.choice { display: grid; width: 100%; min-height: 56px; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 2px 16px; padding: 10px 0; border: 0; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.choiceName { overflow: hidden; font-size: var(--text-base); text-overflow: ellipsis; white-space: nowrap; }
+.choiceFacts { grid-row: 2; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.choice svg { grid-row: 1 / span 2; grid-column: 2; color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) { .choice:hover svg { color: var(--foreground); } }
+
+.shortcuts { display: grid; gap: 10px; margin: 0; }
+.shortcuts div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.shortcuts dt { color: var(--text-secondary); }
+.shortcuts dd { margin: 0; }
+
+.dropOver { position: fixed; z-index: 40; inset: 12px; display: grid; place-items: center; border: 1px solid var(--foreground); border-radius: var(--radius-surface); background: color-mix(in oklab, var(--background) 88%, transparent); font-size: var(--text-xl); font-weight: 500; pointer-events: none; }
+.dropProblem { position: fixed; z-index: 40; right: 16px; bottom: 16px; left: 16px; max-width: 480px; margin: 0 auto; padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--danger); font-size: var(--text-sm); }
+
+@media (max-width: 1080px) {
+  .wide { display: none; }
+  .searchLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 640px) { .header { flex-wrap: wrap; gap: 8px 12px; } .sessionName { display: none; } .tools { gap: 8px; } }
