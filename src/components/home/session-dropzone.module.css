@@ -1,0 +1,14 @@
+.wrap { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.area {
+  display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; padding: 40px clamp(20px, 5vw, 48px) 32px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-surface); background: var(--surface-muted);
+  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+.area[data-over] { border-color: var(--foreground); border-style: solid; background: var(--surface); }
+.copy { display: grid; gap: 4px; text-align: center; }
+.title { margin: 0; font-size: var(--text-lg); font-weight: 500; }
+.hint { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.alert p { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--danger); font-size: var(--text-sm); }
+.alert svg { flex: none; }
+@media (max-width: 480px) { .area { padding-top: 32px; } .actions { width: 100%; flex-direction: column; } }
