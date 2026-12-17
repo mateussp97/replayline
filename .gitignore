@@ -1,0 +1,28 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/.playwright-mcp/
+/.lighthouse/
+
+# env and local config
+.env*
+.vercel
+.claude/
+.DS_Store
+*.log
+
+# session files: real transcripts must never enter this repo
+*.jsonl
+!/public/samples/*.jsonl
+!/public/samples/**/*.jsonl
+!/tests/fixtures/**/*.jsonl
