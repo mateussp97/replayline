@@ -7,6 +7,7 @@
 import { createWriteStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { once } from "node:events";
+import { diffLines } from "../src/lib/diff/line-diff.ts";
 
 type Json = Record<string, unknown>;
 
@@ -169,19 +170,9 @@ class SessionWriter {
 
   edit(path: string, line: number, before: string, after: string, thinking?: string): this {
     const filePath = `/home/ana/harbor-tickets/${path}`;
-    const removed = before.split("\n");
-    const added = after.split("\n");
-    let head = 0;
-    while (head < Math.min(removed.length, added.length) && removed[head] === added[head]) head += 1;
-    let tail = 0;
-    while (tail < Math.min(removed.length, added.length) - head && removed[removed.length - 1 - tail] === added[added.length - 1 - tail]) tail += 1;
-    const hunk = [
-      ...removed.slice(0, head).map(text => ` ${text}`),
-      ...removed.slice(head, removed.length - tail).map(text => `-${text}`),
-      ...added.slice(head, added.length - tail).map(text => `+${text}`),
-      ...removed.slice(removed.length - tail).map(text => ` ${text}`),
-    ];
-    const options: ToolOptions = { result: { filePath, structuredPatch: [{ oldStart: line, oldLines: removed.length, newStart: line, newLines: added.length, lines: hunk }] } };
+    const marks = { context: " ", removed: "-", added: "+" };
+    const lines = diffLines(before, after).map(entry => `${marks[entry.kind]}${entry.text}`);
+    const options: ToolOptions = { result: { filePath, structuredPatch: [{ oldStart: line, oldLines: before.split("\n").length, newStart: line, newLines: after.split("\n").length, lines }] } };
     const input = { file_path: filePath, old_string: before, new_string: after };
     if (thinking) this.think(thinking, "Edit", input, `The file ${filePath} has been updated.`, options);
     else this.tool("Edit", input, `The file ${filePath} has been updated.`, options);

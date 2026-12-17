@@ -51,7 +51,8 @@
 .toolbar::-webkit-scrollbar { display: none; }
 .heading { flex: none; margin: 0; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
 .count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.chips { flex: none; }
+/* One line of filters that scrolls sideways, instead of rows that push the timeline down. */
+.toolbar .chips { flex: none; flex-wrap: nowrap; }
 .progress { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); font-size: var(--text-xs); }
 .progress > div { flex: 1; }
 .progressText { flex: none; font-variant-numeric: tabular-nums; }

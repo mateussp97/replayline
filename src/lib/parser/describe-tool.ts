@@ -59,9 +59,11 @@ export function inputText(value: unknown): string {
   return value === null || value === undefined ? "" : String(value);
 }
 
-/** A short piece of text around a match, starting at a whole word. */
+/** A short piece of text around a match, cut at whole words. */
 export function snippetAround(text: string, at: number, length: number): string {
   let start = Math.max(0, at - 24);
   while (start > 0 && start < at && /\S/.test(text[start - 1] ?? "")) start += 1;
-  return `${start > 0 ? "… " : ""}${text.slice(start, at + length + 60).replace(/\s+/g, " ").trim()}`;
+  let end = Math.min(text.length, at + length + 60);
+  while (end < text.length && end > at + length && /\S/.test(text[end] ?? "")) end -= 1;
+  return `${start > 0 ? "… " : ""}${text.slice(start, end).replace(/\s+/g, " ").trim()}${end < text.length ? " …" : ""}`;
 }
