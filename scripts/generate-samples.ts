@@ -299,11 +299,10 @@ interface AgentPlan {
   prompt: string;
   seconds: number;
   failures: number;
-  toolUseId?: string;
+  /** Folders this agent works in. */
+  areas: string[];
   report: string;
 }
-
-const AREAS = ["checkout", "fares", "sailings", "refunds", "notices", "accounts"];
 
 function agentRun(sessionId: string, plan: AgentPlan, start: number, seed: number): { text: string; end: number } {
   const random = seeded(seed);
@@ -313,7 +312,7 @@ function agentRun(sessionId: string, plan: AgentPlan, start: number, seed: numbe
   let failures = plan.failures;
   let turn = 0;
   while (a.time < end - 9_000) {
-    const area = AREAS[Math.floor(random() * AREAS.length)] ?? "fares";
+    const area = plan.areas[Math.floor(turn / 3) % plan.areas.length] ?? "fares";
     turn += 1;
     if (turn % 3 === 1) {
       a.tools([
@@ -343,7 +342,7 @@ function parallelAgents(): Record<string, string> {
   s.prompt("Every form in the app validates input in its own way. Move them all to shared schemas. Use subagents so it goes faster.");
   s.say("I will map the forms first with three explorers, then split the changes between parallel agents and review the result.", "Six areas have forms. Exploring is read only, so it can run in parallel. The edits touch separate folders, so they can too.");
 
-  const launch = (plans: Omit<AgentPlan, "toolUseId">[], seed: number) => {
+  const launch = (plans: AgentPlan[], seed: number) => {
     const start = s.time + 2_000;
     const runs = plans.map((plan, index) => ({ plan, ...agentRun(sessionId, plan, start + index * 700, seed + index) }));
     const ids = s.tools(runs.map(({ plan, end }) => ({
@@ -357,9 +356,9 @@ function parallelAgents(): Record<string, string> {
   };
 
   launch([
-    { id: "a01checkout", type: "Explore", description: "Map checkout and fare forms", prompt: "List every form in src/checkout and src/fares, and how each one validates input.", seconds: 58, failures: 0, report: "Checkout has three forms and fares has one. All four check fields by hand inside the submit handler." },
-    { id: "a02accounts", type: "Explore", description: "Map account and notice forms", prompt: "List every form in src/accounts and src/notices, and how each one validates input.", seconds: 41, failures: 0, report: "Accounts has two forms with regular expressions. Notices has one form with no validation at all." },
-    { id: "a03api", type: "Explore", description: "Find the API checks to match", prompt: "Find which fields the API rejects, so the schemas agree with it.", seconds: 72, failures: 0, report: "The API rejects bad emails, phones shorter than 8 digits and sailings in the past." },
+    { id: "a01checkout", areas: ["checkout", "fares"], type: "Explore", description: "Map checkout and fare forms", prompt: "List every form in src/checkout and src/fares, and how each one validates input.", seconds: 58, failures: 0, report: "Checkout has three forms and fares has one. All four check fields by hand inside the submit handler." },
+    { id: "a02accounts", areas: ["accounts", "notices"], type: "Explore", description: "Map account and notice forms", prompt: "List every form in src/accounts and src/notices, and how each one validates input.", seconds: 41, failures: 0, report: "Accounts has two forms with regular expressions. Notices has one form with no validation at all." },
+    { id: "a03api", areas: ["sailings", "accounts", "checkout"], type: "Explore", description: "Find the API checks to match", prompt: "Find which fields the API rejects, so the schemas agree with it.", seconds: 72, failures: 0, report: "The API rejects bad emails, phones shorter than 8 digits and sailings in the past." },
   ], 400);
 
   s.say("Seven forms in four areas. Email, phone and date are the shared fields, so they go in one file first.");
@@ -367,10 +366,10 @@ function parallelAgents(): Record<string, string> {
   s.bash("pnpm tsc --noEmit", "", 9.3);
 
   launch([
-    { id: "b01checkout", type: "general-purpose", description: "Move checkout forms", prompt: "Move the three checkout forms to shared schemas. Run their tests.", seconds: 168, failures: 2, report: "The three checkout forms use shared schemas. Two tests expected the old message and were updated." },
-    { id: "b02fares", type: "general-purpose", description: "Move the fares form", prompt: "Move the fares form to shared schemas. Run its tests.", seconds: 74, failures: 0, report: "The fares form uses the shared schema. Its tests pass." },
-    { id: "b03accounts", type: "general-purpose", description: "Move account forms", prompt: "Move the two account forms to shared schemas. Run their tests.", seconds: 121, failures: 1, report: "Both account forms use shared schemas. One test covered a looser email rule and was fixed." },
-    { id: "b04notices", type: "general-purpose", description: "Add checks to the notices form", prompt: "Add validation to the notices form with shared schemas. Add tests.", seconds: 96, failures: 1, report: "The notices form now checks its fields, with four new tests." },
+    { id: "b01checkout", areas: ["checkout"], type: "general-purpose", description: "Move checkout forms", prompt: "Move the three checkout forms to shared schemas. Run their tests.", seconds: 168, failures: 2, report: "The three checkout forms use shared schemas. Two tests expected the old message and were updated." },
+    { id: "b02fares", areas: ["fares"], type: "general-purpose", description: "Move the fares form", prompt: "Move the fares form to shared schemas. Run its tests.", seconds: 74, failures: 0, report: "The fares form uses the shared schema. Its tests pass." },
+    { id: "b03accounts", areas: ["accounts"], type: "general-purpose", description: "Move account forms", prompt: "Move the two account forms to shared schemas. Run their tests.", seconds: 121, failures: 1, report: "Both account forms use shared schemas. One test covered a looser email rule and was fixed." },
+    { id: "b04notices", areas: ["notices"], type: "general-purpose", description: "Add checks to the notices form", prompt: "Add validation to the notices form with shared schemas. Add tests.", seconds: 96, failures: 1, report: "The notices form now checks its fields, with four new tests." },
   ], 500);
 
   s.wait(420);
@@ -378,9 +377,9 @@ function parallelAgents(): Record<string, string> {
   const runId = "wf_sample-review";
   const reviewStart = s.time + 4_000;
   const reviewers: AgentPlan[] = [
-    { id: "c01bugs", type: "workflow-subagent", description: "review:bugs", prompt: "Look for behavior changes in the diff.", seconds: 88, failures: 1, report: "One finding: the fares form now rejects an empty phone, which used to be optional." },
-    { id: "c02a11y", type: "workflow-subagent", description: "review:accessibility", prompt: "Check that each error message is announced.", seconds: 64, failures: 0, report: "No findings. Every message is linked to its field." },
-    { id: "c03tests", type: "workflow-subagent", description: "review:tests", prompt: "Check that new rules have tests.", seconds: 79, failures: 0, report: "One finding: the date rule has no test." },
+    { id: "c01bugs", areas: ["fares", "checkout"], type: "workflow-subagent", description: "review:bugs", prompt: "Look for behavior changes in the diff.", seconds: 88, failures: 1, report: "One finding: the fares form now rejects an empty phone, which used to be optional." },
+    { id: "c02a11y", areas: ["notices", "accounts"], type: "workflow-subagent", description: "review:accessibility", prompt: "Check that each error message is announced.", seconds: 64, failures: 0, report: "No findings. Every message is linked to its field." },
+    { id: "c03tests", areas: ["sailings", "fares"], type: "workflow-subagent", description: "review:tests", prompt: "Check that new rules have tests.", seconds: 79, failures: 0, report: "One finding: the date rule has no test." },
   ];
   s.tool("Workflow", { name: "review-changes", description: "Review the diff for bugs, accessibility and tests" }, "Workflow started in the background.", { result: { status: "async_launched", runId, workflowName: "review-changes" } });
   const reviewRuns = reviewers.map((plan, index) => ({ plan, ...agentRun(sessionId, plan, reviewStart + index * 400, 600 + index) }));

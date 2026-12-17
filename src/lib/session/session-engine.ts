@@ -1,4 +1,4 @@
-import { contentText } from "@/lib/parser/describe-tool";
+import { contentText, inputText, snippetAround } from "@/lib/parser/describe-tool";
 import { LaneParser } from "@/lib/parser/lane-parser";
 import { readLines } from "@/lib/parser/line-reader";
 import { blockSchema, journalLineSchema, laneMetaSchema, lineSchema } from "@/lib/parser/schemas";
@@ -162,13 +162,12 @@ export class SessionEngine {
         const block = blockSchema.safeParse(item);
         if (!block.success) return;
         const { text: words, thinking, input, content: output } = block.data;
-        const haystack = words ?? thinking ?? (input === undefined ? contentText(output) : JSON.stringify(input));
+        const haystack = words ?? thinking ?? (input === undefined ? contentText(output) : inputText(input));
         // Search what the person can see, so a hidden secret cannot be found by typing it.
         const visible = this.mask ? maskSecrets(haystack) : haystack;
         const at = visible.toLowerCase().indexOf(needle);
         if (at === -1) return;
-        const start = Math.max(0, at - 40);
-        found.push({ offset, block: typeof content === "string" ? -1 : index, snippet: `${start > 0 ? "…" : ""}${visible.slice(start, at + needle.length + 80).replace(/\s+/g, " ")}` });
+        found.push({ offset, block: typeof content === "string" ? -1 : index, snippet: snippetAround(visible, at, needle.length) });
       });
     }, { signal, onProgress: breather() });
     if (!found.length) return;

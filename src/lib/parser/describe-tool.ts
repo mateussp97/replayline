@@ -50,3 +50,18 @@ export function contentText(content: unknown): string {
   }
   return parts.join("\n");
 }
+
+/** Every text inside a tool input, one per line, the way a person reads it: without JSON quotes and escapes. */
+export function inputText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(inputText).filter(Boolean).join("\n");
+  if (isRecord(value)) return Object.values(value).map(inputText).filter(Boolean).join("\n");
+  return value === null || value === undefined ? "" : String(value);
+}
+
+/** A short piece of text around a match, starting at a whole word. */
+export function snippetAround(text: string, at: number, length: number): string {
+  let start = Math.max(0, at - 24);
+  while (start > 0 && start < at && /\S/.test(text[start - 1] ?? "")) start += 1;
+  return `${start > 0 ? "… " : ""}${text.slice(start, at + length + 60).replace(/\s+/g, " ").trim()}`;
+}
