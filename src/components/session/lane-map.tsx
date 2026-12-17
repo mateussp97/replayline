@@ -9,7 +9,7 @@ import type { ActivityData, Lane } from "@/lib/session/session-types";
 import styles from "./overview.module.css";
 
 const FIRST = 10;
-const TONES = 5;
+const TONES = 4;
 
 /** Places a moment on the same axis as the activity chart, where idle time is cut. */
 function placeOn(starts: number[], time: number): number {
