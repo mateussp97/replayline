@@ -1,0 +1,48 @@
+.overview { display: grid; height: 100%; align-content: start; gap: 28px; padding: 20px 20px 48px; overflow: auto; container-type: inline-size; overscroll-behavior: contain; scrollbar-width: thin; }
+.overview > * { min-width: 0; }
+.intro { display: grid; gap: 4px; }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.lead { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.partial { margin: 4px 0 0; color: var(--warning); font-size: var(--text-sm); }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.metrics > * { --space-6: 16px; --space-8: 10px; --space-4: 8px; box-shadow: none; }
+@container (min-width: 760px) { .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.section { display: grid; min-width: 0; gap: 8px; justify-items: stretch; }
+.heading { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.count { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.caption { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.5; text-wrap: pretty; }
+.good { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.good svg { color: var(--success); }
+
+.failures { margin: 0; padding: 0; border-block: 1px solid var(--border); list-style: none; }
+.failures li + li { border-top: 1px solid var(--border-subtle); }
+.failure {
+  display: grid; width: 100%; min-height: 40px; grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr) auto 14px; align-items: center; gap: 12px; padding: 6px 0;
+  border: 0; background: transparent; color: var(--foreground); font-size: var(--text-sm); text-align: left; cursor: pointer;
+}
+.failureName { font-weight: 500; }
+.failureText { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.failureNote { color: var(--danger); font-size: var(--text-xs); white-space: nowrap; }
+.failure svg { color: var(--text-muted); transition: transform var(--duration-standard) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .failure:hover svg { transform: translateX(2px); } .failure:hover .failureText { color: var(--foreground); } .lane:hover .laneName { color: var(--foreground); } }
+
+.lanes { display: grid; margin: 0; padding: 0; list-style: none; }
+.lane { display: grid; width: 100%; height: 28px; grid-template-columns: 132px minmax(0, 1fr) 72px; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font-size: var(--text-xs); text-align: left; cursor: pointer; }
+.laneName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.laneTrack { position: relative; display: block; height: 12px; border-radius: 4px; background: var(--surface-muted); overflow: hidden; }
+.laneBar { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--tone); transform-origin: 0 50%; }
+.laneFacts { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.laneFacts[data-failed] { color: var(--danger); }
+@container (max-width: 560px) { .lane { grid-template-columns: 92px minmax(0, 1fr) 56px; gap: 8px; } }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 7px 0 7px 12px; border-bottom: 1px solid var(--border-subtle); font-weight: 400; text-align: right; }
+.table thead th { border-color: var(--border); color: var(--text-muted); font-size: var(--text-xs); }
+.table th:first-child { padding-left: 0; text-align: left; overflow-wrap: anywhere; }
+.table td[data-failed] { color: var(--danger); }
+.tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 24px; margin: 0; }
+.tokens div { display: grid; gap: 2px; }
+.tokens dt { color: var(--text-muted); font-size: var(--text-xs); }
+.tokens dd { margin: 0; font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .failure svg { transition: none; } .failure:hover svg { transform: none; } }

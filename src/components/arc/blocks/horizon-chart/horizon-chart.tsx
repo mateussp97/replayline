@@ -43,7 +43,7 @@ export interface HorizonChartProps {
 const { spring } = motionTokens;
 /** The crosshair trails the pointer by a short beat and lands exactly on the interval it reports. */
 const follow: Transition = { ...spring.snappy };
-/** The curves rise once, when the numbers first arrive. */
+/** The columns rise once, when the numbers first arrive. */
 const rise: Transition = { ...spring.smooth, visualDuration: .6 };
 
 /** Each row folds into three bands. A layer adds the same opacity, so the busiest moments read darkest. */
@@ -51,21 +51,25 @@ const layers = [0, 1, 2] as const;
 const bands = layers.length;
 const layerAlpha = (1 - Math.pow(1 - .92, 1 / bands)).toFixed(4);
 
-/** An area from the zero line up to the value, in a unit box: x is the interval index, y runs from 0 to -1. */
-function areaPath(values: number[]): string {
+/** One column per interval, in a unit box: x is the interval index, y runs from 0 to -1. Counts are not a curve, so nothing is drawn between them. */
+function columnsPath(values: number[]): string {
   const peak = Math.max(...values, 0);
   if (values.length === 0 || peak === 0) return "";
   let d = "M0,0";
-  values.forEach((value, i) => { d += `L${i},${value === 0 ? 0 : -Math.round((value / peak) * 10000) / 10000}`; });
-  return `${d}L${values.length - 1},0Z`;
+  values.forEach((value, i) => {
+    const y = value === 0 ? 0 : -Math.round((value / peak) * 10000) / 10000;
+    d += `V${y}H${i + 1}`;
+  });
+  return `${d}V0Z`;
 }
 
 export function HorizonChart({ title, series, intervals, ticks, onSelect, className }: HorizonChartProps) {
   const id = useId();
   const reduce = useReducedMotion();
   const [announcement, setAnnouncement] = useState("");
-  const last = Math.max(0, intervals.length - 1);
-  const rows = useMemo(() => series.map(item => ({ ...item, path: areaPath(item.values) })), [series]);
+  const count = Math.max(1, intervals.length);
+  const last = count - 1;
+  const rows = useMemo(() => series.map(item => ({ ...item, path: columnsPath(item.values) })), [series]);
 
   /* Crosshair: changes write straight to the DOM, so scrubbing never renders React. */
   const current = useRef<number | null>(null);
@@ -91,7 +95,7 @@ export function HorizonChart({ title, series, intervals, ticks, onSelect, classN
     write(index);
     crossNode.current?.toggleAttribute("data-on", index !== null);
     if (index === null) return;
-    const target = last === 0 ? 0 : (index / last) * 100;
+    const target = ((index + .5) / count) * 100;
     crossAnimation.current?.stop();
     if (reduce || previous === null) crossX.set(target);
     else crossAnimation.current = animate(crossX, target, follow);
@@ -102,7 +106,7 @@ export function HorizonChart({ title, series, intervals, ticks, onSelect, classN
   const fromPointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = hitNode.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return null;
-    return Math.round(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) * last);
+    return Math.min(last, Math.max(0, Math.floor(((event.clientX - rect.left) / rect.width) * count)));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" || event.buttons > 0) show(fromPointer(event));
@@ -149,7 +153,7 @@ export function HorizonChart({ title, series, intervals, ticks, onSelect, classN
           {rows.map(row => <li key={row.id} className={styles.row} data-danger={row.danger || undefined}>
             <span className={styles.name} title={row.name}>{row.name}</span>
             <span className={styles.plot}>
-              <motion.svg className={styles.svg} viewBox={`0 0 ${Math.max(1, last)} 1`} preserveAspectRatio="none" aria-hidden="true" focusable="false"
+              <motion.svg className={styles.svg} viewBox={`0 0 ${count} 1`} preserveAspectRatio="none" aria-hidden="true" focusable="false"
                 initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduce ? { duration: 0 } : rise}>
                 {layers.map(layer => <path key={layer} className={styles.area} d={row.path} style={{ "--layer": layer + 1 } as CSSProperties} />)}
               </motion.svg>
@@ -167,7 +171,7 @@ export function HorizonChart({ title, series, intervals, ticks, onSelect, classN
       </div>
       <div className={styles.axis} aria-hidden="true">
         <span className={styles.axisTrack}>
-          {ticks.map(tick => <span key={`${tick.index}-${tick.label}`} className={styles.tick} style={{ left: `${last === 0 ? 0 : (tick.index / last) * 100}%` }}>{tick.label}</span>)}
+          {ticks.map(tick => <span key={`${tick.index}-${tick.label}`} className={styles.tick} style={{ left: `${(tick.index / count) * 100}%` }}>{tick.label}</span>)}
         </span>
       </div>
     </div>

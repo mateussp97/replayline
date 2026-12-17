@@ -8,8 +8,8 @@ import { Command as CommandIcon, Search, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./command-palette.module.css";
 
-export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; }
-export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
+export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; /** Already matched by the caller, such as a worker search: shown after the ranked items, whatever the query is. */ matched?: boolean; }
+export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; /** Called with every change of the query, for results that come from elsewhere. */ onQueryChange?: (query: string) => void; /** Says what is happening while results are still arriving. */ status?: string; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
 
 const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
 const leave: Transition = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
@@ -60,6 +60,7 @@ function rank(items: CommandItem[], query: string): Ranked[] {
   if (!words.length) return items.map((item, order) => ({ item, score: 0, ranges: [], order }));
   const ranked: Ranked[] = [];
   items.forEach((item, order) => {
+    if (item.matched) { ranked.push({ item, score: 1, ranges: [], order }); return; }
     const label = item.label.toLowerCase();
     let score = 0;
     const ranges: Range[] = [];
@@ -90,9 +91,10 @@ function Highlighted({ text, ranges }: { text: string; ranges: Range[] }) {
 /** "⌘ K" or "Shift+D" becomes one keycap per key. */
 const keysOf = (shortcut: string) => shortcut.split(/\s+|\+(?=.)/).filter(Boolean);
 
-export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false }: CommandPaletteProps) {
+export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, onQueryChange, status, label = "Command palette", autoFocus = false }: CommandPaletteProps) {
   const inputId = useId();
-  const [query, setQuery] = useState("");
+  const [query, setQueryState] = useState("");
+  const setQuery = (next: string) => { setQueryState(next); onQueryChange?.(next); };
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [listHeight, setListHeight] = useState<number | "auto">("auto");
   const reduced = useReducedMotion();
@@ -225,11 +227,11 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
                 }} variants={rowExit} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit="exit" transition={reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }}><span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <CommandIcon width={16} height={16}/>}</span><span className={styles.resultCopy}><span className={styles.resultLabel}><Highlighted text={item.label} ranges={rangesById.get(item.id) ?? []}/></span>{item.description && <span className={styles.resultDescription}>{item.description}</span>}</span>{item.shortcut && <span className={styles.shortcut}>{keysOf(item.shortcut).map((key, i) => <kbd key={i}>{key}</kbd>)}</span>}</motion.button>)}</AnimatePresence>
               </motion.div>)}
             </AnimatePresence>
-          </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, transition: leave }} transition={enter}><span><Search width={20} height={20} aria-hidden="true"/></span><strong>No results for “{query.trim()}”</strong><small>Try a different word or clear the search.</small></motion.div>}
+          </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, transition: leave }} transition={enter}><span><Search width={20} height={20} aria-hidden="true"/></span><strong>{status ?? `No results for “${query.trim()}”`}</strong><small>{status ? "Results appear here as they are found." : "Try a different word or clear the search."}</small></motion.div>}
         </AnimatePresence>
       </motion.div>
     </motion.div>
-    <span className={styles.visuallyHidden} role="status" aria-live="polite">{query.trim() ? filtered.length ? `${filtered.length} ${filtered.length === 1 ? "result" : "results"}` : "No results" : ""}</span>
+    <span className={styles.visuallyHidden} role="status" aria-live="polite">{query.trim() ? filtered.length ? `${filtered.length} ${filtered.length === 1 ? "result" : "results"}` : status ?? "No results" : ""}</span>
   </motion.div>;
 }
 
