@@ -19,7 +19,7 @@ import { TimelineRowView } from "./timeline-row";
 import styles from "./timeline.module.css";
 
 const ROW_HEIGHT: Record<TimelineRow["type"], number> = { step: 38, lane: 38, pause: 30, note: 30 };
-const LANE_TONES = 5;
+const LANE_TONES = 4;
 const ERRORS = "only:errors";
 
 export interface TimelineHandle {

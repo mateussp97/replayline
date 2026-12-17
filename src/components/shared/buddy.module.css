@@ -1,0 +1,7 @@
+.buddy { --ink: oklch(20% .03 10); --skin: var(--danger); display: block; overflow: visible; transform-origin: 50% 100%; }
+.body { fill: var(--skin); transition: fill var(--duration-considered) var(--ease-standard); }
+.arm { fill: none; stroke: var(--skin); stroke-linecap: round; stroke-width: 6; transition: stroke var(--duration-considered) var(--ease-standard); }
+.eye { fill: oklch(99% 0 0); }
+.pupil, .mouth { fill: var(--ink); }
+.line path, path.line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-width: 2.4; }
+@media (prefers-reduced-motion: reduce) { .body, .arm { transition: none; } }

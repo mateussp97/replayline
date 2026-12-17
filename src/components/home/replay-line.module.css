@@ -1,5 +1,7 @@
 .line { position: relative; display: flex; width: 100%; min-width: 0; height: 104px; align-items: center; justify-content: space-between; pointer-events: none; }
 .tick { width: 4px; min-width: 0; flex: 0 1 4px; border-radius: var(--radius-pill); background: var(--foreground); }
-.tick[data-failed] { background: var(--danger); }
+.failed { display: grid; width: 68px; height: 110px; flex: none; margin-inline: 6px; translate: 0 2px; }
+.failed[data-asleep] .buddy { --skin: color-mix(in oklab, var(--foreground) 34%, var(--surface-muted)); }
+.buddy { width: 68px; height: 110px; }
 .head { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--border-strong); }
-@media (max-width: 480px) { .tick { flex-basis: 3px; } }
+@media (max-width: 480px) { .tick { flex-basis: 3px; } .failed, .buddy { width: 54px; height: 88px; } .failed { margin-inline: 3px; } }

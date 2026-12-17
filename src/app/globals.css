@@ -1,11 +1,10 @@
 :root {
   --font-code: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  /* Subagent lanes. Rose stays out of this list: in this app red only means that something failed. */
+  /* Subagent lanes. Rose and orchid stay out of this list: in this app red only means that something failed. */
   --lane-0: var(--tone-sky);
   --lane-1: var(--tone-violet);
   --lane-2: var(--tone-teal);
-  --lane-3: var(--tone-orchid);
-  --lane-4: var(--tone-amber);
+  --lane-3: var(--tone-amber);
 }
 
 /* Muted text is small almost everywhere here, so it gets a little more contrast than the library default. */

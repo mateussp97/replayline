@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 export interface FileDrop {
   over: boolean;
-  /** Pointer position across the target while a file is over it, from 0 to 1. */
-  at: number | null;
+  /** Pointer position over the target while a file is over it, from 0 to 1 on each axis. */
+  at: { x: number; y: number } | null;
 }
 
+const share = (distance: number, size: number) => Math.min(1, Math.max(0, distance / size));
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
 
 /** Accepts files dropped on an element, or anywhere on the page when no element is given. */
@@ -30,8 +31,8 @@ export function useFileDrop(onDrop: (data: DataTransfer) => void, ref?: RefObjec
       if (!hasFiles(drag)) return;
       drag.preventDefault();
       if (drag.dataTransfer) drag.dataTransfer.dropEffect = "copy";
-      const box = target instanceof Window ? { left: 0, width: window.innerWidth } : target.getBoundingClientRect();
-      setState({ over: true, at: Math.min(1, Math.max(0, (drag.clientX - box.left) / box.width)) });
+      const box = target instanceof Window ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight } : target.getBoundingClientRect();
+      setState({ over: true, at: { x: share(drag.clientX - box.left, box.width), y: share(drag.clientY - box.top, box.height) } });
     };
     const onLeave = (event: Event) => {
       if (!hasFiles(event as DragEvent)) return;

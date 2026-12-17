@@ -83,12 +83,24 @@ async function walkEntry(entry: FileSystemEntry, path: string, into: FoundFile[]
   }
 }
 
-/** Reads what was dropped. The entries must be taken before the first await, or the browser clears them. */
+/**
+ * Reads what was dropped. Both the files and the folders must be taken before the first await, or the browser clears them.
+ * Files are read directly and only folders go through the entry API, which Safari does not offer for every kind of drop.
+ */
 export async function filesFromDrop(data: DataTransfer): Promise<FoundFile[]> {
-  const entries = [...data.items].map(item => item.webkitGetAsEntry()).filter(entry => entry !== null);
-  const loose = entries.length ? [] : [...data.files];
-  const found: FoundFile[] = loose.map(file => ({ path: file.name, file }));
-  await Promise.all(entries.map(entry => walkEntry(entry, entry.name, found)));
+  const found: FoundFile[] = [];
+  const folders: FileSystemEntry[] = [];
+  for (const item of data.items) {
+    if (item.kind !== "file") continue;
+    const entry = item.webkitGetAsEntry();
+    if (entry?.isDirectory) {
+      folders.push(entry);
+      continue;
+    }
+    const file = item.getAsFile();
+    if (file) found.push({ path: file.name, file });
+  }
+  await Promise.all(folders.map(folder => walkEntry(folder, folder.name, found)));
   return found;
 }
 
