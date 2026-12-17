@@ -1,0 +1,24 @@
+.root { display: grid; justify-items: start; gap: 16px; }
+.file { width: 100%; min-width: 0; margin: 0; }
+.caption { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.path { min-width: 0; overflow: hidden; color: var(--foreground); font-family: var(--font-code); text-overflow: ellipsis; white-space: nowrap; }
+.added { color: var(--success); }
+.removed { color: var(--danger); }
+.lines { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: var(--text-xs); line-height: 1.65; }
+.hunk + .hunk { border-top: 1px dashed var(--border); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pair > .cell + .cell { border-left: 1px solid var(--border); }
+.cell { position: relative; display: grid; min-width: 0; grid-template-columns: 34px 14px minmax(0, 1fr); padding-right: 8px; isolation: isolate; }
+.cell[data-kind="none"] { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--border-subtle) 5px 6px); }
+.tint { position: absolute; z-index: -1; inset: 0; transform-origin: 0 50%; }
+.cell[data-kind="removed"] .tint { background: color-mix(in oklab, var(--danger) 10%, transparent); }
+.cell[data-kind="added"] .tint { background: color-mix(in oklab, var(--success) 12%, transparent); }
+.number { padding-right: 8px; color: var(--text-muted); font-family: var(--font-code); font-variant-numeric: tabular-nums; text-align: right; user-select: none; }
+.mark { color: var(--text-muted); font-family: var(--font-code); user-select: none; }
+.cell[data-kind="removed"] .mark { color: var(--danger); }
+.cell[data-kind="added"] .mark { color: var(--success); }
+.code { font-family: var(--font-code); overflow-wrap: anywhere; tab-size: 2; white-space: pre-wrap; }
+.changed { border-radius: 3px; background: transparent; color: inherit; }
+.cell[data-kind="removed"] .changed { background: color-mix(in oklab, var(--danger) 24%, transparent); }
+.cell[data-kind="added"] .changed { background: color-mix(in oklab, var(--success) 28%, transparent); }
+.footnote { margin: 8px 0 0; color: var(--text-muted); font-size: var(--text-xs); }
