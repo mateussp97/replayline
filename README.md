@@ -2,9 +2,11 @@
 
 See what your coding agent did, spent and broke. Replayline opens a Claude Code session and shows its timeline, its cost and its first error in seconds.
 
-**Your session never leaves the browser.** There is no backend, no account and no tracking. A content security policy also stops the page from connecting to any other site.
+**[Open the app](https://replayline.vercel.app)**, or try it with one of the three sample sessions.
 
-![The overview of a session with ten subagents: cost, errors and activity next to the timeline](docs/screenshots/overview.png)
+![Dropping a session, going to the first error and opening the diff of an edit](docs/demo.gif)
+
+**Your session never leaves the browser.** There is no backend, no account and no tracking. A content security policy also stops the page from connecting to any other site.
 
 ## What it shows
 
@@ -13,6 +15,7 @@ See what your coding agent did, spent and broke. Replayline opens a Claude Code 
 - The input, the result and a side by side diff for each step.
 - Active time, tokens by type, an estimated cost, the most used tools and the activity over time.
 - Search across the whole session with `Cmd+K`, subagents included.
+- A map of which subagents ran side by side.
 - Keys, tokens and passwords hidden by default. This is a safety net for sharing your screen, not a guarantee.
 
 ## Open a session
@@ -33,8 +36,9 @@ pnpm dev
 | Command | What it does |
 | --- | --- |
 | `pnpm test` | Unit tests for the parser, masking, diff and session engine |
-| `pnpm test:e2e` | Browser tests with the sample sessions |
+| `pnpm test:e2e` | Browser tests with the sample sessions. Set `ALL_BROWSERS=1` to add Firefox and WebKit |
 | `pnpm samples` | Writes the three sample sessions again |
+| `pnpm demo http://localhost:3000` | Records the demo above from the samples. It needs Chrome and ffmpeg |
 | `pnpm samples --huge /tmp/huge.jsonl` | Writes a 1 GB session for load tests |
 
 ## How it reads large files
