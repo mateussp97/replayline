@@ -1,0 +1,32 @@
+{
+  "bug-fix": [
+    "5a1e0000-0000-4000-8000-000000000001.jsonl"
+  ],
+  "failed-deploy": [
+    "5a1e0000-0000-4000-8000-000000000002.jsonl"
+  ],
+  "parallel-agents": [
+    "5a1e0000-0000-4000-8000-000000000003.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a01checkout.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a01checkout.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a02accounts.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a02accounts.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a03api.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-a03api.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b01checkout.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b01checkout.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b02fares.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b02fares.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b03accounts.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b03accounts.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b04notices.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/agent-b04notices.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c01bugs.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c01bugs.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c02a11y.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c02a11y.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c03tests.jsonl",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/agent-c03tests.meta.json",
+    "5a1e0000-0000-4000-8000-000000000003/subagents/workflows/wf_sample-review/journal.jsonl"
+  ]
+}

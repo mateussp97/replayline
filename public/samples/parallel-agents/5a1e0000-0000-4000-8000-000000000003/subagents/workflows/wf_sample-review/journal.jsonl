@@ -1,0 +1,6 @@
+{"type":"started","key":"c01bugs","agentId":"c01bugs","label":"review:bugs","phase":"Review"}
+{"type":"result","key":"c01bugs","agentId":"c01bugs","result":"One finding: the fares form now rejects an empty phone, which used to be optional."}
+{"type":"started","key":"c02a11y","agentId":"c02a11y","label":"review:accessibility","phase":"Review"}
+{"type":"result","key":"c02a11y","agentId":"c02a11y","result":"No findings. Every message is linked to its field."}
+{"type":"started","key":"c03tests","agentId":"c03tests","label":"review:tests","phase":"Review"}
+{"type":"result","key":"c03tests","agentId":"c03tests","result":"One finding: the date rule has no test."}
