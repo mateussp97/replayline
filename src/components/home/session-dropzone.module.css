@@ -7,6 +7,7 @@
 .area[data-over] { border-color: var(--foreground); border-style: solid; background: var(--surface); }
 .copy { display: grid; gap: 4px; text-align: center; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: 500; }
+.support { margin: 0 0 8px; color: var(--foreground); font-size: var(--text-sm); }
 .hint { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .alert p { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--danger); font-size: var(--text-sm); }

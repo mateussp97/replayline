@@ -43,7 +43,8 @@ export function SessionDropzone() {
       >
         <ReplayLine pointer={drop.at ?? pointer} />
         <div className={styles.copy}>
-          <p className={styles.title}>{drop.over ? "Drop to open" : "Drop a session file here"}</p>
+          <p className={styles.title}>{drop.over ? "Drop to open" : "Drop a Claude Code session here"}</p>
+          <p className={styles.support}>Only Claude Code sessions for now</p>
           <p className={styles.hint}>Add the folder with the same name to see inside its subagents.</p>
         </div>
         <div className={styles.actions}>

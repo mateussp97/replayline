@@ -67,6 +67,7 @@ test("lists the sessions when there is more than one", async ({ page }) => {
 
 test("explains a file that is not a session, and an empty one", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByText("Only Claude Code sessions for now")).toBeVisible();
   const input = page.getByLabel("Session file");
   await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(page.getByRole("alert").filter({ hasText: "not a session" })).toBeVisible();

@@ -2,9 +2,9 @@
  * Arc Pro. Copyright (c) Elia Kuratli, https://uiarc.dev. Licensed source, not covered by this project's MIT license.
  * Trimmed for Replayline to the types the reading parts use.
  */
-import type { ComponentType } from "react";
-import type { MarkProps } from "./ai-chat-marks";
+import type { ComponentType, SVGProps } from "react";
 
+export type MarkProps = SVGProps<SVGSVGElement> & { title?: string };
 export type ChatMark = ComponentType<MarkProps>;
 
 export interface ChatModel {
