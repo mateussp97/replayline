@@ -181,6 +181,11 @@ test("forgets the session on reload, and says so", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No session is open" })).toBeVisible();
 });
 
+test("links to the source code", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/mateussp97/replayline");
+});
+
 test("never connects to another site", async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on("request", request => {
