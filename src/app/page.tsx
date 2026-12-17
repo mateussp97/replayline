@@ -13,7 +13,10 @@ export default function HomePage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <Brand />
-        <ThemeToggle />
+        <div className={styles.headerActions}>
+          <a className={styles.headerLink} href="https://github.com/mateussp97/replayline">GitHub</a>
+          <ThemeToggle />
+        </div>
       </header>
       <main className={styles.main}>
         <div className={styles.intro}>
