@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeToolInput, inputText, snippetAround, toolLabel } from "@/lib/parser/describe-tool";
+import { describeToolInput, inputText, readableText, snippetAround, toolLabel } from "@/lib/parser/describe-tool";
 
 describe("describeToolInput", () => {
   it.each([
@@ -18,6 +18,13 @@ describe("text helpers", () => {
   it("shortens the name of a connector tool", () => {
     expect(toolLabel("mcp__linear__create_issue")).toBe("linear: create_issue");
     expect(toolLabel("Bash")).toBe("Bash");
+    expect(toolLabel("mcp__1a2b3c4d-04da-521d-bda7-000000000000__update")).toBe("update");
+  });
+
+  it("drops the markup that wraps a message, and leaves code inside a sentence alone", () => {
+    expect(readableText('<wake reason="mention">\n  <message id="m1">Fix the bug</message>\n</wake>').trim()).toBe("Fix the bug");
+    expect(readableText("Render <Button size=\"sm\"> here")).toBe("Render <Button size=\"sm\"> here");
+    expect(readableText("<empty />")).toBe("<empty />");
   });
 
   it("reads an input without JSON escapes", () => {

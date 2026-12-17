@@ -1,5 +1,5 @@
 import type { Step, StepKind, StepPatch, StepStatus, TokenUsage } from "@/lib/session/session-types";
-import { contentText, describeToolInput, oneLine } from "./describe-tool";
+import { contentText, describeToolInput, oneLine, readableText } from "./describe-tool";
 import { BOOKKEEPING_TYPES, skippableType } from "./line-types";
 import { blockSchema, lineSchema, type SessionBlock, type SessionLine } from "./schemas";
 import { normalizeUsage } from "./usage";
@@ -191,7 +191,7 @@ export class LaneParser {
   private addUserText(text: string, line: SessionLine, time: number | null, at: LineAt, block: number): void {
     const trimmed = text.trimStart();
     if (!trimmed) return;
-    const step = { title: oneLine(trimmed), startedAt: time };
+    const step = { title: oneLine(readableText(trimmed.slice(0, 8_000))), startedAt: time };
     if (line.isCompactSummary) this.add({ ...step, kind: "context", name: "Summary of earlier work", quiet: true }, at, block);
     else if (trimmed.startsWith("[Request interrupted")) this.add({ ...step, kind: "marker", name: "Interrupted", title: "Stopped by the person" }, at, block);
     else if (line.isMeta || trimmed.startsWith("<local-command")) this.add({ ...step, kind: "context", name: "Injected context", quiet: true }, at, block);
@@ -199,7 +199,7 @@ export class LaneParser {
       const command = /<command-name>\s*([^<]+?)\s*<\/command-name>/.exec(trimmed)?.[1];
       this.add({ ...step, kind: "event", name: "Command", title: command ?? step.title }, at, block);
     } else if (line.origin?.kind && line.origin.kind !== "human") {
-      this.add({ ...step, kind: "event", name: "Notification", title: oneLine(trimmed.replace(/<[^>]{1,80}>/g, " ")) || line.origin.kind }, at, block);
+      this.add({ ...step, kind: "event", name: "Notification", title: step.title || line.origin.kind }, at, block);
     } else {
       this.firstPrompt ??= step.title;
       this.add({ ...step, kind: "prompt", name: "Prompt" }, at, block);

@@ -115,6 +115,12 @@ describe("LaneParser", () => {
     expect(steps[5]?.title).toBe("180K to 21K tokens");
   });
 
+  it("names a session after the words of a prompt, not after the tags around it", async () => {
+    const parser = await parse([prompt('<wake reason="mention"><message from="human">Fix the fares</message></wake>')]);
+    expect(parser.firstPrompt).toBe("Fix the fares");
+    expect(parser.steps[0]).toMatchObject({ kind: "prompt", title: "Fix the fares" });
+  });
+
   it("reports API errors as failed markers", async () => {
     const { steps, responses } = await parse([
       { ...assistant("m1", { type: "text", text: "API Error: rate limited" }), isApiErrorMessage: true, error: "rate_limit", apiErrorStatus: 429 },

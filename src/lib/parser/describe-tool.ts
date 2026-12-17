@@ -30,10 +30,22 @@ export function describeToolInput(tool: string, input: unknown): string {
   return "";
 }
 
-/** "mcp__linear__create_issue" reads better as "linear: create_issue". */
+const GENERATED_ID = /^[0-9a-f]{8}[-_][0-9a-f_-]{20,}$/i;
+
+/** "mcp__linear__create_issue" reads better as "linear: create_issue". A connector known only by an id shows just the tool. */
 export function toolLabel(name: string): string {
-  const match = /^mcp__(.+?)__(.+)$/.exec(name);
-  return match ? `${match[1]}: ${match[2]}` : name;
+  const [, server = "", tool = ""] = /^mcp__(.+?)__(.+)$/.exec(name) ?? [];
+  if (!tool) return name;
+  return GENERATED_ID.test(server) ? tool : `${server}: ${tool}`;
+}
+
+const TAG = /<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>/gi;
+
+/** The words of a message that arrives wrapped in tags. Text that only mentions a tag stays as it is. */
+export function readableText(text: string): string {
+  if (!text.trimStart().startsWith("<")) return text;
+  const words = text.replace(TAG, " ");
+  return words.trim() ? words : text;
 }
 
 /** Text of a tool result or message content, whatever shape it has. */
