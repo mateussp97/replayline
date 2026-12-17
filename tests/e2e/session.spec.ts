@@ -49,9 +49,12 @@ test("opens a file dropped on the home page", async ({ page }) => {
     return transfer;
   });
   const area = page.getByRole("group", { name: "Open a session" });
-  await area.dispatchEvent("dragenter", { dataTransfer: data });
-  await area.dispatchEvent("dragover", { dataTransfer: data });
-  await expect(page.getByText("Drop to open")).toBeVisible();
+  // The page is static, so it is on screen a moment before it listens for drops.
+  await expect(async () => {
+    await area.dispatchEvent("dragenter", { dataTransfer: data });
+    await area.dispatchEvent("dragover", { dataTransfer: data });
+    await expect(page.getByText("Drop to open")).toBeVisible({ timeout: 500 });
+  }).toPass();
   await area.dispatchEvent("drop", { dataTransfer: data });
   await expect(timeline(page)).toBeVisible();
 });
